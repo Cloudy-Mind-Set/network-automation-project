@@ -1,0 +1,22 @@
+---
+- name: Step 4 - Port-Access 1-24 and Save Configuration
+  hosts: all
+  gather_facts: false
+  collections:
+    - arubanetworks.aos_switch
+
+  tasks:
+    - name: Configure port-access on ports 1-24 and save config
+      ansible.netcommon.cli_command:
+        command: |
+          configure terminal
+          aaa port-access authenticator 1-24 client-limit 10
+          aaa port-access mac-based 1-24
+          aaa port-access mac-based 1-24 addr-limit 10
+          aaa port-access authenticator 1-24
+          aaa port-access authenticator 1-24 supplicant-timeout 10
+          aaa port-access authenticator 1-24 tx-period 10
+          aaa port-access 1-24 auth-priority authenticator mac-based
+          aaa port-access 1-24 auth-order authenticator mac-based
+          aaa port-access 1-24 critical-auth data-vlan 15
+          end

@@ -1,0 +1,72 @@
+---
+- name: Step 2 - RADIUS, TACACS, NTP, Timezone and AAA Settings
+  hosts: aruba_2930f
+  gather_facts: false
+
+  tasks:
+    - name: Configure RADIUS, NTP, TACACS, and management basics
+      ansible.netcommon.cli_command:
+        command: "{{ item }}"
+      loop:
+        - configure terminal
+        - radius-server host 192.168.20.10 key "binary-boss-radius-key"
+        - radius-server host 192.168.20.10 dyn-authorization
+        - radius-server host 192.168.20.11 key "binary-boss-radius-key"
+        - radius-server host 192.168.20.11 dyn-authorization
+        - radius-server timeout 2
+        - timesync ntp
+        - ntp unicast
+        - ntp server 192.168.30.10 iburst
+        - ntp enable
+        - tacacs-server host 192.168.20.10 key "binary-boss-tacacs-key"
+        - tacacs-server host 192.168.20.11 key "binary-boss-tacacs-key"
+        - tacacs-server timeout 2
+        - no telnet-server
+        - time timezone 330
+        - no web-management
+        - exit
+
+    - name: Configure standard ACL mgmt_sec_snmp
+      ansible.netcommon.cli_command:
+        command: "{{ item }}"
+      loop:
+        - configure terminal
+        - ip access-list standard "mgmt_sec_snmp"
+        - 20 permit 192.168.40.10 0.0.0.0
+        - 30 permit 192.168.40.11 0.0.0.0
+        - 40 permit 192.168.40.12 0.0.0.0
+        - 50 permit 192.168.40.13 0.0.0.0
+        - 60 permit 192.168.40.14 0.0.0.0
+        - 70 permit 192.168.40.15 0.0.0.0
+        - exit
+        - exit
+
+    - name: Configure fault-finder and core AAA policies
+      ansible.netcommon.cli_command:
+        command: "{{ item }}"
+      loop:
+        - configure terminal
+        - fault-finder broadcast-storm 1-24 action warn-and-disable 0 percent 10
+        - aaa server-group radius "BINARY_BOSS_RADIUS" host 192.168.20.10
+        - aaa server-group radius "BINARY_BOSS_RADIUS" host 192.168.20.11
+        - aaa accounting update periodic 5
+        - aaa accounting commands stop-only tacacs
+        - aaa accounting exec start-stop tacacs
+        - aaa accounting network start-stop radius server-group "BINARY_BOSS_RADIUS"
+        - aaa accounting system stop-only tacacs
+        - aaa authentication login privilege-mode
+        - aaa authentication telnet login tacacs
+        - aaa authentication telnet enable tacacs
+        - aaa authentication ssh login tacacs
+        - aaa authentication ssh enable tacacs
+        - aaa authentication captive-portal enable
+        - exit
+
+    - name: Configure port-access and MAC-based RADIUS authentication
+      ansible.netcommon.cli_command:
+        command: "{{ item }}"
+      loop:
+        - configure terminal
+        - aaa authentication port-access eap-radius server-group "BINARY_BOSS_RADIUS"
+        - aaa authentication mac-based chap-radius
+        - exit

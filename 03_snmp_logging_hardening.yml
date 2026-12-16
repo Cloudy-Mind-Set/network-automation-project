@@ -1,0 +1,53 @@
+---
+- name: Step 3 - SNMP, Syslog, Gateway and Switch Hardening
+  hosts: all
+  gather_facts: false
+  collections:
+    - arubanetworks.aos_switch
+
+  tasks:
+    - name: Configure SNMP, gateway, source interfaces, syslog, and hardening
+      ansible.netcommon.cli_command:
+        command: |
+          configure terminal
+          snmp-server community "binary-boss-ro" operator
+          snmp-server community "binary-boss-rw" operator unrestricted
+          snmp-server community "binary-boss-trap" operator
+          snmp-server community "binary-boss-admin" operator unrestricted
+          snmp-server host 192.168.40.12 community "binary-boss-trap"
+          snmp-server host 192.168.40.14 community "binary-boss-trap"
+          snmp-server host 192.168.40.15 community "binary-boss-trap"
+          snmp-server host 192.168.50.10 community "binary-boss-trap"
+          snmp-server host 192.168.50.11 community "binary-boss-trap"
+          snmp-server host 192.168.40.10 community "binary-boss-trap"
+          snmp-server host 192.168.40.11 community "binary-boss-trap"
+          snmp-server host 192.168.40.13 community "binary-boss-trap"
+          snmp-server enable traps mac-count-notify
+          snmpv3 engineid "00:00:00:0b:00:00:aa:bb:cc:dd:ee:01"
+          snmpv3 enable
+          snmpv3 only
+          snmpv3 group operatorauth user "snmpuser" sec-model ver3
+          snmpv3 group managerpriv user "snmpadmin" sec-model ver3
+          snmpv3 user "snmpadmin" auth md5 "0123456789abcdef0123456789abcdef" priv aes "0123456789abcdef0123456789abcdef"
+          snmpv3 user "snmpuser" auth md5 "fedcba9876543210fedcba9876543210" priv aes "fedcba9876543210fedcba9876543210"
+          ip default-gateway 192.168.10.1
+          ip source-interface tacacs vlan 15
+          ip source-interface radius vlan 15
+          ip source-interface syslog vlan 15
+          ip source-interface sntp vlan 15
+          ip client-tracker trusted
+          ip client-tracker probe-delay 120
+          spanning-tree trap errant-bpdu new-root root-guard
+          no tftp server
+          no autorun
+          no dhcp config-file-update
+          no dhcp image-file-update
+          no dhcp tr69-acs-url
+          copp traffic-class broadcast limit default
+          console idle-timeout 500
+          console idle-timeout serial-usb 500
+          console max-sessions 4
+          console max-user-sessions 4
+          ip dns domain-name "lab.binary-boss.local"
+          logging 192.168.60.10
+          logging severity warning

@@ -1,0 +1,59 @@
+---
+- name: Step 1 - Base VLANs, Banners and Port Rate Limits
+  hosts: aruba_2930f
+  gather_facts: false
+
+  tasks:
+    - name: Enter config mode and create VLANs
+      ansible.netcommon.cli_command:
+        command: "{{ item }}"
+      loop:
+        - configure terminal
+        - vlan 2,3,4,5,6,7,8,9,10,11,12,13,14,16,17,18,28,30,32,225,550
+        - exit
+
+    - name: Configure broadcast and multicast rate-limit on ports 1-24
+      ansible.netcommon.cli_command:
+        command: "{{ item }}"
+      loop:
+        - configure terminal
+        - interface 1-24
+        - rate-limit bcast in percent 10
+        - rate-limit mcast in percent 10
+        - exit
+        - exit
+
+    - name: Configure MOTD and EXEC banners
+      ansible.netcommon.cli_command:
+        command: |
+          configure terminal
+          banner motd ^
+          +------------------------------------------------------------------------+
+          !!! THIS DEVICE IS MONITORED !!!
+          This Device is Managed by binary-boss Network Team.
+          *** Access to this device is PROHIBITED unless AUTHORIZED ***
+          IF YOU ARE NOT AUTHORIZED PLEASE DISCONNECT NOW.
+          UNAUTHORIZED ATTEMPTS AND ACTIONS TO ACCESS OR USE THIS SYSTEM MAY
+          RESULT IN CIVIL AND/OR CRIMINAL PENALTIES.
+          +------------------------------------------------------------------------+
+          ^
+          banner exec ^
+          +--------------------------------------------------------------------------+
+          ***** You have logged into binary-boss Network Device *****
+          ATTENTION! PLEASE READ CAREFULLY
+          This system is the Property of binary-boss. It is for
+          authorized use only. Users (authorized and unauthorized) have no
+          explicit or implicit expectation of privacy. Any or all uses of this
+          system and all files on this system will be intercepted, monitored,
+          recorded, copied, audited, inspected, and disclosed to the Management of
+          binary-boss. By using this system, the user consents to
+          such interception, monitoring, recording, copying, auditing, inspection,
+          and disclosure at the discretion of binary-boss.
+          Unauthorized or improper use of this system may result in administrative
+          disciplinary action and civil and criminal penalties. By continuing to use
+          this system you indicate awareness of and consent to these terms and
+          conditions of use. LOG OFF IMMEDIATELY if you do not agree to the terms
+          and conditions stated in this warning.
+          +--------------------------------------------------------------------------+
+          ^
+          exit
