@@ -1,7 +1,7 @@
 
-# Aruba 2920 Network Automation (Ansible & Python/Netmiko)
+# Aruba 2930f Network Automation (Ansible & Python/Netmiko)
 
-Automated network management, configuration deployment, and state verification for **HPE Aruba 2920 (AOS-Switch)** switches using **Ansible** and **Python (Netmiko)**.
+Automated network management, configuration deployment, and state verification for **HPE Aruba 2930f (AOS-Switch)** switches using **Ansible** and **Python (Netmiko)**.
 
 ---
 
